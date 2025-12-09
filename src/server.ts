@@ -1,6 +1,8 @@
 import express, { Request, Response } from "express"
 import {Pool} from "pg"
-
+import path from "path"
+import dotenv from "dotenv"
+dotenv.config({path:path.join(process.cwd(),".env")})
 const app = express()
 const port = 3000
 app.use(express.json()) // this is the middleware to post data
@@ -8,7 +10,7 @@ app.use(express.json()) // this is the middleware to post data
 
 //Db
 const pool = new Pool({
-    connectionString:`postgresql://neondb_owner:npg_vokRD6TjUc2O@ep-orange-meadow-ahwkojry-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
+    connectionString:`${process.env.CONNECTION_STR}`
 })
 
 
@@ -25,7 +27,20 @@ const initDB = async()=>{
             created_at TIMESTAMP DEFAULT NOW(),
             updated_at TIMESTAMP DEFAULT NOW()
             )
-        `)
+        `);
+
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS todos(
+            id SERIAL PRIMARY KEY,
+            user_id INT REFERENCES users(id) ON DELETE CASCADE,
+            title VARCHAR(200) NOT NULL,
+            description TEXT,
+            completed BOOLEAN DEFAULT false,
+            due_date DATE,
+            created_at TIMESTAMP DEFAULT NOW(),
+            updated_at TIMESTAMP DEFAULT NOW()
+            )
+            `)
 }
 
 initDB()
